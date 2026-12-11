@@ -926,7 +926,7 @@ binding then precede the two shared per-user cursors:
 **Participation.** Resolution names a record; it does not decide whether this
 conversation may write into or be held by it. `workflowParticipation()` does, from
 machine-local evidence only: a binding whose `source` records a choice (`create`,
-`migration`, `switch`, `space-switch-cursor`, `cursor`, `cursor-followed`, `stamp`), or the `active-intent`
+`migration`, `switch`, `space-switch-cursor`, `cursor`, `cursor-followed`, `stamp`, `fork`), or the `active-intent`
 cursor naming the record; and, re-checked on every call rather than trusted as a
 stored source, a validated delegated worktree, this worktree's own metadata
 (checked against the creating repository's git common dir) and a Unit claimed on

@@ -31,7 +31,7 @@
 // bootstraps cursors/includes and records host session identity and transcript
 // metadata so the first intent created later in the turn can bind to it.
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, lstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { join } from "node:path";
 import { runAnchor } from "../tools/aidlc-attest.ts";
 import { appendAuditEntry } from "../tools/aidlc-audit.ts";
@@ -438,6 +438,41 @@ if (sessionId) {
   writeSessionPidAncestry(projectDir, sessionId);
   // Cursor's per-prompt rebind probe is no resume.
   if (source === "resume" && !rebindCheckOnly) completeHelpersOfEarlierProcess(projectDir, sessionId);
+}
+
+// A branched chat has a new session id and no binding, so it would follow the
+// shared cursor. Claude Code stamps the parent's id on the messages it copies
+// into the branch's transcript; a branch inherits that parent's binding.
+function parentSessionOfFork(transcript: string): string | null {
+  if (!transcript) return null;
+  try {
+    // The parent's id is on the first copied messages, so the head of a long
+    // transcript is enough.
+    const head = Buffer.alloc(64 * 1024);
+    const fd = openSync(transcript, "r");
+    let bytesRead = 0;
+    try {
+      bytesRead = readSync(fd, head, 0, head.length, 0);
+    } finally {
+      closeSync(fd);
+    }
+    for (const line of head.toString("utf-8", 0, bytesRead).split("\n", 40)) {
+      if (!line.includes('"forkedFrom"')) continue;
+      const parentId = JSON.parse(line)?.forkedFrom?.sessionId;
+      if (typeof parentId === "string") return parentId;
+    }
+  } catch {
+    // no readable transcript: the cursor fallback applies as before
+  }
+  return null;
+}
+
+if (sessionId && !readSessionBinding(projectDir, sessionId)) {
+  const parentId = parentSessionOfFork(transcriptPath);
+  const parentBinding = parentId && parentId !== sessionId ? readSessionBinding(projectDir, parentId) : null;
+  if (parentBinding) {
+    writeSessionBinding(projectDir, sessionId, parentBinding.space, parentBinding.intent, "fork");
+  }
 }
 
 // Resolve one session-local workflow target before any state read. An existing

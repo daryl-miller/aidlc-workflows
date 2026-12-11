@@ -242,7 +242,9 @@ run.
 Each live session keeps a machine-local binding at
 `aidlc/.aidlc-engine/sessions/<session-id>.binding.json`. The binding records the
 session's space and intent, so another terminal or IDE window can move the shared
-cursors without silently moving this session's workflow.
+cursors without silently moving this session's workflow. A chat you branch from
+another one starts on its parent chat's intent, not on the one the shared cursor
+names (Claude Code only; any other chat starts from the cursor as before).
 
 A binding also records how its intent was chosen. Finding a record is not the same
 as joining it: in a fresh clone, where a teammate's intent record is committed but
