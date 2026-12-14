@@ -545,6 +545,7 @@ export const SESSION_BINDING_SOURCES = [
   "worktree", // a validated delegated or local worktree names the record (re-checked each time)
   "unit-claim", // a Unit claimed on this machine names the record (re-checked each time)
   "cursor", // SessionStart followed this machine's cursor (where commands name their chat, a step there since)
+  "fork", // a branched chat inherited its parent chat's binding
   "cursor-followed", // SessionStart followed this machine's cursor; no AI-DLC step on that work yet
   "stamp", // on resume, the session's own UUID stamp named the record
   "unjoined", // the selection came only from the lone-record rule
@@ -558,7 +559,7 @@ export type SessionBindingSource = (typeof SESSION_BINDING_SOURCES)[number];
 // choice clear it. A chat that followed the cursor is on that work as before;
 // only the work's fences wait for its first step there (chatAwaitsFirstStep).
 export const TRUSTED_BINDING_SOURCES: ReadonlySet<SessionBindingSource> = new Set([
-  "create", "migration", "switch", "space-switch-cursor", "cursor", "cursor-followed", "stamp",
+  "create", "migration", "switch", "space-switch-cursor", "cursor", "cursor-followed", "stamp", "fork",
 ]);
 
 export interface SessionBinding {
